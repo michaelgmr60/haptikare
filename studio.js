@@ -209,6 +209,9 @@ const parts = {
   power: ["A removable side power bank.", "The pack powers the sensors and vibration motors when docked. Magnets guide it into position, and a hook secures it. Release the hook to slide the pack out for USB-C charging."]
 };
 const partButtons = all("[data-part]");
+const partPicture = select("#anatomy-picture");
+const partHotspots = select("#part-hotspots");
+const closePartButton = select("#close-part");
 const partPanel = select("#part-panel");
 const partName = select("#part-name");
 const partDescription = select("#part-description");
@@ -225,7 +228,7 @@ let moduleFrames = [];
 let moduleAngle = 0;
 let separated = false;
 let moduleTimer = null;
-let selectedPart = null;
+let activeArrow = null;
 
 function stopModule() {
   if (moduleTimer !== null) clearInterval(moduleTimer);
@@ -272,19 +275,47 @@ function openModule(name) {
   inspectButton.setAttribute("aria-expanded", "true");
   moveModule(true);
 }
-partButtons.forEach(button => button.addEventListener("click", () => {
+function showPart(button) {
   const id = button.dataset.part;
-  selectedPart = selectedPart === id ? null : id;
-  closeModule();
-  partButtons.forEach(arrow => arrow.setAttribute("aria-expanded", String(arrow.dataset.part === selectedPart)));
-  partPanel.hidden = !selectedPart;
-  if (!selectedPart) return;
+  const [x, y] = button.dataset.zoomAt.split(" ").map(Number);
+  const scale = 2;
+  // Limit the pan so the render still fills the frame at its edges.
+  const offset = coordinate => Math.min(0, Math.max(100 - scale * 100, 50 - scale * coordinate));
+  partPicture.style.setProperty("--zoom-x", offset(x) + "%");
+  partPicture.style.setProperty("--zoom-y", offset(y) + "%");
+  partPicture.style.setProperty("--zoom-scale", scale);
+  activeArrow = button;
+  button.setAttribute("aria-expanded", "true");
+  partHotspots.hidden = true;
+  closePartButton.hidden = false;
   [partName.textContent, partDescription.textContent] = parts[id];
   inspectButton.hidden = !inspection[id];
   powerLink.hidden = id !== "power";
-}));
+  partPanel.hidden = false;
+  closePartButton.focus();
+}
+function closePart() {
+  if (!activeArrow) return;
+  closeModule();
+  partPicture.style.removeProperty("--zoom-x");
+  partPicture.style.removeProperty("--zoom-y");
+  partPicture.style.removeProperty("--zoom-scale");
+  closePartButton.hidden = true;
+  partPanel.hidden = true;
+  partHotspots.hidden = false;
+  activeArrow.setAttribute("aria-expanded", "false");
+  activeArrow.focus();
+  activeArrow = null;
+}
+partButtons.forEach(button => button.addEventListener("click", () => showPart(button)));
+closePartButton.addEventListener("click", closePart);
+partPanel.closest(".tour").addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !activeArrow) return;
+  event.preventDefault();
+  closePart();
+});
 inspectButton.addEventListener("click", () => {
-  if (assembly.hidden) openModule(selectedPart);
+  if (assembly.hidden) openModule(activeArrow.dataset.part);
   else closeModule();
 });
 attachButton.addEventListener("click", () => moveModule(!separated));

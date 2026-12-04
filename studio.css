@@ -90,15 +90,17 @@ h3 {font-size:clamp(1.4rem,2.45vw,2rem);line-height:1.13;letter-spacing:-.04em;m
 .tour {width:min(100%,62rem);margin-inline:auto;overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:#e6f0f3}
 .tour-media {background:#cbdad9}
 .anatomy {position:relative;aspect-ratio:1180/584;overflow:hidden}
+.anatomy-picture {position:absolute;inset:0;transform-origin:0 0;transform:translate(var(--zoom-x,0),var(--zoom-y,0)) scale(var(--zoom-scale,1));transition:transform .55s cubic-bezier(.22,.72,.24,1)}
 .anatomy img {position:absolute;top:-4%;left:-7.8%;width:108%;max-width:none;height:auto}
 .part-arrow {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#17404d;z-index:1}
 .part-arrow::before {content:"↓";display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff;border-radius:50%;background:#143b49;color:#ecfff9;font-size:1.27rem;font-weight:800;line-height:1;box-shadow:0 2px 8px #102e4680}
 .part-arrow.toward-up::before {content:"↑"}
 .part-arrow span {position:absolute;left:calc(100% - 2px);background:#f6fcfa;border:1px solid #aecbcb;border-radius:.38rem;padding:.15rem .45rem;white-space:nowrap;font-size:.875rem;font-weight:720}
 .part-arrow[data-part="power"] span {right:calc(100% - 2px);left:auto}
-.part-arrow:hover::before,.part-arrow[aria-expanded=true]::before {background:#a1f0d7;color:#103930;border-color:#f7fff9}
-.part-arrow[aria-expanded=true] span {background:#c9f2e7;border-color:#629f90}
+.part-arrow:hover::before {background:#a1f0d7;color:#103930;border-color:#f7fff9}
 .part-arrow:focus-visible {outline-offset:-2px}
+.zoom-close {position:absolute;z-index:2;top:clamp(.55rem,2vw,1.1rem);right:clamp(.55rem,2vw,1.1rem);display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #fff;border-radius:50%;background:#163b48;color:#f0fff8;font-size:1.85rem;line-height:1;box-shadow:0 3px 10px #102e4670}
+.zoom-close:hover {background:#a1f0d7;color:#103930}
 .tour-info {padding:clamp(1rem,3.4vw,2.25rem);border-top:1px solid #c1d5dc}
 .tour-info .tour-copy p {max-width:62ch}
 .tour-actions {display:flex;flex-wrap:wrap;column-gap:1.25rem}
