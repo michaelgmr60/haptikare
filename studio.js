@@ -202,59 +202,50 @@ heroTurntable.setFrames(window.HAPTIKARE_SPIN || []);
 
 const parts = {
   sensor: ["A sensor inside the buckle.", "The forward module lifts away from its seat. The mount keeps it centered so the sensor points straight ahead when installed."],
-  left: ["The left-facing sensor.", "The left module sits on an angled mount that points it outward. Separate the module to see how it seats behind the exterior panel."],
+  left: ["The left-facing sensor.", "The left module lifts away to reveal the angled mount that points it outward."],
   right: ["The right-facing sensor.", "The right module angles outward beside the power bank. Its mount sets the direction when the module is reattached."],
-  padding: ["A soft panel against the waist.", "The shaped front padding distributes contact across the waist. Stretch fabric wraps toward the back, where it can flex."],
+  padding: ["A soft panel against the waist.", "This exploded view separates the body-side lining from the padded shell to show how the layers sit against your waist."],
   clasp: ["A front closure you can locate by touch.", "A raised release paddle marks where the clasp opens. Magnets help align the parts, and a separate hook engages the latch."],
   power: ["A removable side power bank.", "The pack powers the sensors and vibration motors when docked. Magnets guide it into position, and a hook secures it. Release the hook to slide the pack out for USB-C charging."]
 };
-const partButtons = all("[data-part]");
+const partTargets = all(".part-target");
 const partPicture = select("#anatomy-picture");
 const partHotspots = select("#part-hotspots");
 const closePartButton = select("#close-part");
 const partPanel = select("#part-panel");
 const partName = select("#part-name");
 const partDescription = select("#part-description");
-const inspectButton = select("#inspect-module");
+const replayPartButton = select("#replay-part");
 const powerLink = select("#part-power-link");
 const assembly = select("#assembly");
 const assemblyImage = select("#assembly-view");
 const assemblyState = select("#assembly-state");
-const attachButton = select("#assembly-toggle");
-const backButton = select("#assembly-back");
-const waistMotion = window.HAPTIKARE_MOTIONS?.waist || [];
 const inspection = {
   ...window.HAPTIKARE_INSPECT,
-  power: [...(window.HAPTIKARE_MOTIONS?.power || [])].reverse(),
-  padding: [...waistMotion.slice(8), ...waistMotion.slice(0, 16).reverse(), ...waistMotion.slice(1, 9)]
+  power: [...(window.HAPTIKARE_MOTIONS?.power || [])].reverse()
 };
-const sensorPlayback = {
-  opening: "Separating sensor", open: "Mount exposed", closing: "Reseating sensor", closed: "Sensor seated",
-  openAction: "Separate module", closeAction: "Reattach module"
-};
+const sensorPlayback = { opening: "Separating sensor", open: "Mount exposed" };
 const partPlayback = {
   sensor: { ...sensorPlayback, alt: "The forward sensor lifts out of its recessed buckle mount." },
   left: { ...sensorPlayback, alt: "The left sensor lifts out of its angled mount." },
   right: { ...sensorPlayback, alt: "The right sensor lifts out of its angled mount beside the power bank." },
   clasp: {
-    opening: "Releasing clasp", open: "Hook released", closing: "Engaging clasp", closed: "Clasp engaged",
-    openAction: "Release clasp", closeAction: "Close clasp", alt: "The tactile release moves out of the front clasp and exposes its retention hook."
+    opening: "Releasing clasp", open: "Hook released",
+    alt: "The tactile release moves out of the front clasp and exposes its retention hook."
   },
   power: {
-    opening: "Removing power bank", open: "Power bank separated", closing: "Sliding into the dock", closed: "Power bank docked",
-    openAction: "Remove power bank", closeAction: "Reattach module", alt: "The power bank lifts from the side dock with its USB-C port visible."
+    opening: "Removing power bank", open: "Power bank separated",
+    alt: "The power bank lifts from the side dock with its USB-C port visible."
   },
   padding: {
-    opening: "Turning around the waist", open: "Front fit",
-    alt: "Front and angled waist views show how the padded sections curve around the body."
+    opening: "Separating the padding layers", open: "Padding layers exposed",
+    alt: "An exploded view shows the body-side lining lifting away from the outer fabric of the padded panel."
   }
 };
 const preparedMotions = new Map();
-let moduleAngle = 0;
-let separated = false;
 let moduleTimer = null;
 let playbackRevision = 0;
-let activeArrow = null;
+let activeTarget = null;
 
 function stopPartAnimation() {
   clearTimeout(moduleTimer);
@@ -276,10 +267,10 @@ function prepareMotion(frames) {
   return preparedMotions.get(frames);
 }
 
-function playPartAnimation({ reverse = false, replay = false, zoomFirst = false } = {}) {
+function playPartAnimation(zoomFirst = false) {
   stopPartAnimation();
   const revision = playbackRevision;
-  const part = activeArrow.dataset.part;
+  const part = activeTarget.dataset.part;
   const frames = inspection[part];
   const captions = partPlayback[part];
   if (!frames?.length) {
@@ -288,98 +279,81 @@ function playPartAnimation({ reverse = false, replay = false, zoomFirst = false 
   }
   const startTime = performance.now() + (zoomFirst && !reduced.matches ? 500 : 0);
   assemblyState.textContent = "Preparing animation";
-  const showFrame = index => {
-    moduleAngle = index;
-    assemblyImage.src = frames[index];
-  };
   prepareMotion(frames).then(() => {
     if (revision !== playbackRevision) return;
     moduleTimer = setTimeout(start, Math.max(0, startTime - performance.now()));
   }, () => {
-    if (revision === playbackRevision) assemblyState.textContent = "Animation could not load. Try replaying it.";
+    if (revision !== playbackRevision) return;
+    assemblyState.textContent = "Animation could not load.";
+    replayPartButton.hidden = false;
   });
 
   function start() {
-    if (replay || zoomFirst) showFrame(0);
+    const last = frames.length - 1;
+    let index = reduced.matches ? last : 0;
+    assemblyImage.src = frames[index];
     assembly.dataset.animationPart = part;
     assemblyImage.alt = captions.alt;
     assembly.setAttribute("aria-hidden", "false");
-    separated = !reverse;
-    attachButton.hidden = !captions.openAction;
-    if (captions.openAction) attachButton.textContent = reverse ? captions.openAction : captions.closeAction;
-    backButton.hidden = false;
-    const target = reverse ? 0 : frames.length - 1;
-    const finish = reverse ? captions.closed : captions.open;
-    if (reduced.matches || target === moduleAngle) {
-      showFrame(target);
-      assemblyState.textContent = finish;
-      return;
-    }
-    assemblyState.textContent = reverse ? captions.closing : captions.opening;
-    const step = target > moduleAngle ? 1 : -1;
-    const interval = part === "padding" ? 76 : 112;
+    replayPartButton.hidden = false;
+    assemblyState.textContent = index === last ? captions.open : captions.opening;
+    if (index === last) return;
     function advance() {
-      showFrame(moduleAngle + step);
-      if (moduleAngle === target) assemblyState.textContent = finish;
-      else moduleTimer = setTimeout(advance, interval);
+      index++;
+      assemblyImage.src = frames[index];
+      if (index === last) assemblyState.textContent = captions.open;
+      else moduleTimer = setTimeout(advance, 112);
     }
-    moduleTimer = setTimeout(advance, interval);
+    moduleTimer = setTimeout(advance, 112);
   }
-}
-
-function hidePartAnimation() {
-  stopPartAnimation();
-  assembly.setAttribute("aria-hidden", "true");
-  attachButton.hidden = true;
-  backButton.hidden = true;
-  assemblyState.textContent = "Zoomed view";
 }
 
 function showPart(button) {
   const id = button.dataset.part;
-  const [x, y] = button.dataset.zoomAt.split(" ").map(Number);
+  const coordinates = getComputedStyle(button);
+  const x = parseFloat(coordinates.getPropertyValue("--x"));
+  const y = parseFloat(coordinates.getPropertyValue("--y"));
   const scale = 2;
   // Limit the pan so the render still fills the frame at its edges.
   const offset = coordinate => Math.min(0, Math.max(100 - scale * 100, 50 - scale * coordinate));
   partPicture.style.setProperty("--zoom-x", offset(x) + "%");
   partPicture.style.setProperty("--zoom-y", offset(y) + "%");
   partPicture.style.setProperty("--zoom-scale", scale);
-  activeArrow = button;
+  activeTarget = button;
   button.setAttribute("aria-expanded", "true");
   partHotspots.hidden = true;
   closePartButton.hidden = false;
   [partName.textContent, partDescription.textContent] = parts[id];
   powerLink.hidden = id !== "power";
   partPanel.hidden = false;
+  assemblyState.hidden = false;
   closePartButton.focus();
-  playPartAnimation({zoomFirst: true});
+  playPartAnimation(true);
 }
 function closePart() {
-  if (!activeArrow) return;
-  hidePartAnimation();
+  if (!activeTarget) return;
+  stopPartAnimation();
+  assembly.setAttribute("aria-hidden", "true");
+  assemblyState.hidden = true;
+  replayPartButton.hidden = true;
   partPicture.style.removeProperty("--zoom-x");
   partPicture.style.removeProperty("--zoom-y");
   partPicture.style.removeProperty("--zoom-scale");
   closePartButton.hidden = true;
   partPanel.hidden = true;
   partHotspots.hidden = false;
-  activeArrow.setAttribute("aria-expanded", "false");
-  activeArrow.focus();
-  activeArrow = null;
+  activeTarget.setAttribute("aria-expanded", "false");
+  activeTarget.focus();
+  activeTarget = null;
 }
-partButtons.forEach(button => button.addEventListener("click", () => showPart(button)));
+partTargets.forEach(button => button.addEventListener("click", () => showPart(button)));
 closePartButton.addEventListener("click", closePart);
 partPanel.closest(".tour").addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !activeArrow) return;
+  if (event.key !== "Escape" || !activeTarget) return;
   event.preventDefault();
   closePart();
 });
-inspectButton.addEventListener("click", () => playPartAnimation({replay: true}));
-attachButton.addEventListener("click", () => playPartAnimation({reverse: separated}));
-backButton.addEventListener("click", () => {
-  hidePartAnimation();
-  inspectButton.focus({preventScroll:true});
-});
+replayPartButton.addEventListener("click", () => playPartAnimation());
 
 const order = select("#order-quantity");
 const currency = new Intl.NumberFormat("en-PH", {style:"currency", currency:"PHP", minimumFractionDigits:0, maximumFractionDigits:0});

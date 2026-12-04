@@ -7,9 +7,9 @@
   <meta name="robots" content="noindex">
   <meta name="description" content="Meet HaptiKare Comfort, a padded waist belt designed to provide vibration cues for nearby obstacles. Explore the fit, features, colors, and pricing.">
   <title>HaptiKare | A wearable haptic belt</title>
-  <link rel="stylesheet" href="./studio.css">
-  <script defer src="./variants.js"></script>
-  <script defer src="./studio.js"></script>
+  <link rel="stylesheet" href="./studio.css?v=27df3c2c8813">
+  <script defer src="./variants.js?v=39b1385a0131"></script>
+  <script defer src="./studio.js?v=4d561cf74303"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -55,33 +55,47 @@
     </section>
 
     <section class="wrap section" id="product" aria-labelledby="product-title">
-      <div class="heading split"><div><p class="eyebrow">Product tour</p><h2 id="product-title">Take a closer look.</h2></div><p>Tap an arrow to zoom in and see that part in action.</p></div>
+      <div class="heading split"><div><p class="eyebrow">Product tour</p><h2 id="product-title">Take a closer look.</h2></div><p>Follow an arrow, then tap the part it points to for an animated close-up.</p></div>
       <div class="tour">
         <div class="tour-media">
           <div class="anatomy" id="anatomy-overview" role="group" aria-label="Belt parts">
             <div class="anatomy-picture" id="anatomy-picture"><img src="./media/anatomy.webp" alt="Front of the HaptiKare belt, with a fitted center sensor, two directional sensor pods, and a side power bank." width="1180" height="738" loading="lazy"></div>
             <div class="anatomy-motion" id="assembly" aria-hidden="true"><img id="assembly-view" src="./media/inspect-sensor-00.webp" alt="" width="740" height="465" loading="lazy"></div>
             <div id="part-hotspots">
-              <button type="button" class="part-arrow toward-up" style="--x:17%;--y:81%" data-part="left" data-zoom-at="17 59" aria-label="Inspect left sensor" aria-controls="part-panel" aria-expanded="false"><span>Left sensor</span></button>
-              <button type="button" class="part-arrow" style="--x:44%;--y:43%" data-part="sensor" data-zoom-at="44 63" aria-label="Inspect forward sensor" aria-controls="part-panel" aria-expanded="false"><span>Forward sensor</span></button>
-              <button type="button" class="part-arrow toward-up" style="--x:74%;--y:84%" data-part="right" data-zoom-at="74 64" aria-label="Inspect right sensor" aria-controls="part-panel" aria-expanded="false"><span>Right sensor</span></button>
-              <button type="button" class="part-arrow" style="--x:63%;--y:14%" data-part="padding" data-zoom-at="63 27" aria-label="Inspect padding" aria-controls="part-panel" aria-expanded="false"><span>Padding</span></button>
-              <button type="button" class="part-arrow toward-up" style="--x:44%;--y:87%" data-part="clasp" data-zoom-at="39 63" aria-label="Inspect front clasp" aria-controls="part-panel" aria-expanded="false"><span>Front clasp</span></button>
-              <button type="button" class="part-arrow" style="--x:89%;--y:42%" data-part="power" data-zoom-at="90 61" aria-label="Inspect power bank" aria-controls="part-panel" aria-expanded="false"><span>Power bank</span></button>
+              <div class="part-spot marker-below" style="--x:17%;--y:59%;--marker-y:81%">
+                <span class="part-leader" aria-hidden="true"></span><span class="part-pointer" aria-hidden="true"><span>Left sensor</span></span>
+                <button type="button" class="part-target" data-part="left" aria-label="Inspect left sensor" aria-controls="part-panel" aria-expanded="false"></button>
+              </div>
+              <div class="part-spot" style="--x:44%;--y:63%;--marker-y:43%">
+                <span class="part-leader" aria-hidden="true"></span><span class="part-pointer" aria-hidden="true"><span>Forward sensor</span></span>
+                <button type="button" class="part-target" data-part="sensor" aria-label="Inspect forward sensor" aria-controls="part-panel" aria-expanded="false"></button>
+              </div>
+              <div class="part-spot marker-below" style="--x:74%;--y:64%;--marker-y:85%">
+                <span class="part-leader" aria-hidden="true"></span><span class="part-pointer" aria-hidden="true"><span>Right sensor</span></span>
+                <button type="button" class="part-target" data-part="right" aria-label="Inspect right sensor" aria-controls="part-panel" aria-expanded="false"></button>
+              </div>
+              <div class="part-spot" style="--x:60%;--y:61%;--marker-y:33%;--part-width:15%;--part-height:16%">
+                <span class="part-leader" aria-hidden="true"></span><span class="part-pointer" aria-hidden="true"><span>Padding</span></span>
+                <button type="button" class="part-target" data-part="padding" aria-label="Inspect padding" aria-controls="part-panel" aria-expanded="false"></button>
+              </div>
+              <div class="part-spot marker-below" style="--x:34%;--y:63%;--marker-y:88%;--part-width:6%;--part-height:23%">
+                <span class="part-leader" aria-hidden="true"></span><span class="part-pointer" aria-hidden="true"><span>Front clasp</span></span>
+                <button type="button" class="part-target" data-part="clasp" aria-label="Inspect front clasp" aria-controls="part-panel" aria-expanded="false"></button>
+              </div>
+              <div class="part-spot marker-label-left" style="--x:90%;--y:61%;--marker-y:40%;--part-width:13%;--part-height:23%">
+                <span class="part-leader" aria-hidden="true"></span><span class="part-pointer" aria-hidden="true"><span>Power bank</span></span>
+                <button type="button" class="part-target" data-part="power" aria-label="Inspect power bank" aria-controls="part-panel" aria-expanded="false"></button>
+              </div>
             </div>
+            <button type="button" class="part-replay" id="replay-part" aria-controls="assembly" hidden>Replay animation</button>
             <button type="button" class="zoom-close" id="close-part" aria-label="Back to full belt" title="Back to full belt" hidden><span aria-hidden="true">×</span></button>
+            <span id="assembly-state" class="part-status" role="status" hidden></span>
           </div>
         </div>
         <div class="tour-info" id="part-panel" role="region" aria-labelledby="part-name" hidden>
           <div class="tour-copy" id="part-copy" aria-live="polite" aria-atomic="true"><h3 id="part-name"></h3><p id="part-description"></p></div>
           <div class="tour-actions">
             <a class="text-link" id="part-power-link" href="#power" hidden>Power bank and charging <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="assembly-bar" role="group" aria-label="Part animation controls">
-            <span id="assembly-state" role="status"></span>
-            <button type="button" class="animation-replay" id="inspect-module" aria-controls="assembly">Replay animation</button>
-            <button type="button" id="assembly-toggle" aria-controls="assembly" hidden>Separate module</button>
-            <button type="button" id="assembly-back" aria-controls="assembly" hidden>Show zoomed belt</button>
           </div>
         </div>
       </div>

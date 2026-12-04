@@ -95,27 +95,28 @@ h3 {font-size:clamp(1.4rem,2.45vw,2rem);line-height:1.13;letter-spacing:-.04em;m
 .anatomy-motion {position:absolute;inset:0;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s ease,visibility 0s linear .24s}
 .anatomy-motion[aria-hidden=false] {visibility:visible;opacity:1;transition-delay:0s}
 .anatomy-motion img {width:100%;height:100%;object-fit:cover;background:#becfce}
-.anatomy-motion[data-animation-part="padding"] img {object-position:50% 60%}
-.part-arrow {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#17404d;z-index:1}
-.part-arrow::before {content:"↓";display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff;border-radius:50%;background:#143b49;color:#ecfff9;font-size:1.27rem;font-weight:800;line-height:1;box-shadow:0 2px 8px #102e4680}
-.part-arrow.toward-up::before {content:"↑"}
-.part-arrow span {position:absolute;left:calc(100% - 2px);background:#f6fcfa;border:1px solid #aecbcb;border-radius:.38rem;padding:.15rem .45rem;white-space:nowrap;font-size:.875rem;font-weight:720}
-.part-arrow[data-part="power"] span {right:calc(100% - 2px);left:auto}
-.part-arrow:hover::before {background:#a1f0d7;color:#103930;border-color:#f7fff9}
-.part-arrow:focus-visible {outline-offset:-2px}
+.part-spot {position:absolute;inset:0;pointer-events:none}
+.part-leader {position:absolute;left:var(--x);top:var(--marker-y);height:calc(var(--y) - var(--marker-y));width:1px;background:#edfff9;box-shadow:0 0 0 1px #143b495c}
+.marker-below .part-leader {top:var(--y);height:calc(var(--marker-y) - var(--y))}
+.part-pointer {position:absolute;left:var(--x);top:var(--marker-y);transform:translate(-50%,-50%);display:grid;place-items:center;width:34px;height:34px;color:#17404d}
+.part-pointer::before {content:"↓";display:grid;place-items:center;width:100%;height:100%;border:2px solid #fff;border-radius:50%;background:#143b49;color:#ecfff9;font-size:1.27rem;font-weight:800;line-height:1;box-shadow:0 2px 8px #102e4680}
+.marker-below .part-pointer::before {content:"↑"}
+.part-pointer span {position:absolute;left:calc(100% + .25rem);background:#f6fcfa;border:1px solid #aecbcb;border-radius:.38rem;padding:.15rem .45rem;white-space:nowrap;font-size:.875rem;font-weight:720}
+.marker-label-left .part-pointer span {right:calc(100% + .25rem);left:auto}
+.part-target {position:absolute;z-index:1;left:var(--x);top:var(--y);transform:translate(-50%,-50%);pointer-events:auto;width:max(24px,var(--part-width,11.5%));height:max(24px,var(--part-height,19%));padding:0;border:0;border-radius:.45rem;background:transparent}
+.part-target:hover,.part-target:focus-visible {background:#a1f0d735;box-shadow:inset 0 0 0 2px #e2fff5;outline:2px solid #154e4b;outline-offset:1px}
 .zoom-close {position:absolute;z-index:2;top:clamp(.55rem,2vw,1.1rem);right:clamp(.55rem,2vw,1.1rem);display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #fff;border-radius:50%;background:#163b48;color:#f0fff8;font-size:1.85rem;line-height:1;box-shadow:0 3px 10px #102e4670}
 .zoom-close:hover {background:#a1f0d7;color:#103930}
+.part-replay,.part-status {position:absolute;left:clamp(.55rem,2vw,1.1rem);z-index:2;border:1px solid #c6e4e1;border-radius:.45rem;background:#163b48;color:#f0fff8;font-size:.85rem;font-weight:700}
+.part-replay {top:clamp(.55rem,2vw,1.1rem);min-height:44px;padding:.3rem .68rem}
+.part-replay:hover {background:#a1f0d7;color:#103930}
+.part-status {bottom:clamp(.55rem,2vw,1.1rem);padding:.18rem .57rem;pointer-events:none}
 .tour-info {padding:clamp(1rem,3.4vw,2.25rem);border-top:1px solid #c1d5dc}
 .tour-info .tour-copy p {max-width:62ch}
 .tour-actions {display:flex;flex-wrap:wrap;column-gap:1.25rem}
 .swatches {display:flex;flex-wrap:wrap;gap:.46rem}
 .swatches button,.cue-buttons button {min-height:44px;padding:.39rem .66rem;border-radius:.55rem;border:1px solid #a7c0c6;background:#f7fcfc;color:#183549;font-weight:650}
 .swatches button[aria-pressed=true] {background:#183d51;color:#f0fcff;border-color:#183d51}
-.assembly-bar {display:flex;align-items:center;gap:.44rem;flex-wrap:wrap;margin-top:.7rem;padding:.65rem .75rem;border:1px solid #b5ccce;border-radius:.65rem;background:#edf6f5}
-.assembly-bar span {margin-right:auto;font-weight:720;color:#204c58;font-size:.94rem}
-.assembly-bar button {min-height:43px;padding:.36rem .67rem;border:1px solid #8cb3bc;border-radius:.51rem;color:#183d51;background:#f4fafa;font-weight:660}
-.assembly-bar .animation-replay {background:#1c5162;color:#effff8;border-color:#1c5162}
-.assembly-bar button:hover {box-shadow:inset 0 0 0 1px #3a897a}
 .demo-section {background:radial-gradient(ellipse at 12% 43%,#193747,transparent 58%),#0d1e30;color:#eef6fd}
 .cue-guide {display:grid;gap:.9rem;margin-top:1.2rem;padding:clamp(1rem,3vw,1.7rem);border:1px solid #476476;border-radius:.9rem;background:#142b3f}
 .cue-guide div>p {color:#bdd3df;max-width:58rem}
@@ -304,7 +305,7 @@ footer {color:#dfeef5;background:#0a1929}.foot {min-height:100px;padding:1.1rem 
   .hero {padding-top:2.65rem}.hero-layout {gap:1.55rem}
   h1 {font-size:clamp(3.65rem,14vw,6.1rem)}h1 br {display:none}
   .split {gap:.75rem}
-  .part-arrow span {display:none}
+  .part-pointer span {display:none}
   .how-steps {grid-template-columns:1fr}
   .how-steps li {display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);align-items:stretch}
   .how-visual {height:100%;min-height:8.5rem}
@@ -319,7 +320,8 @@ footer {color:#dfeef5;background:#0a1929}.foot {min-height:100px;padding:1.1rem 
   .viewer-footer {display:block}.spin-actions {margin-top:.43rem}
   .spin-stage {aspect-ratio:1.4}
   .featured button strong,.featured button span {margin-inline:.54rem}
-  .part-arrow::before {width:29px;height:29px;font-size:1.04rem}
+  .part-pointer {width:27px;height:27px;font-size:1.04rem}
+  .part-pointer::before {font-size:inherit}
   .signal-zones {gap:.13rem}
   .signal-zones span,.signal-cue {font-size:.73rem;padding-inline:.18rem}
   .sensor-strip {gap:.34rem;padding:.55rem .5rem}
