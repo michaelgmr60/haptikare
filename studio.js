@@ -206,22 +206,26 @@ const parts = {
   right: ["The right-facing sensor.", "The right module angles outward beside the power bank. Its mount sets the direction when the module is reattached."],
   padding: ["A soft panel against the waist.", "The shaped front padding distributes contact across the waist. Stretch fabric wraps toward the back, where it can flex."],
   clasp: ["A front closure you can locate by touch.", "A raised release paddle marks where the clasp opens. Magnets help align the parts, and a separate hook engages the latch."],
-  power: ["Charge from the side.", "The slim removable power bank houses the remaining USB-C port, keeping the center of the belt dedicated to sensing."]
+  power: ["A removable side power bank.", "The pack powers the sensors and vibration motors when docked. Magnets guide it into position, and a hook secures it. Release the hook to slide the pack out for USB-C charging."]
 };
 const partButtons = all("[data-part]");
+const partPanel = select("#part-panel");
+const partName = select("#part-name");
+const partDescription = select("#part-description");
+const inspectButton = select("#inspect-module");
+const powerLink = select("#part-power-link");
 const assembly = select("#assembly");
 const assemblyImage = select("#assembly-view");
 const assemblyState = select("#assembly-state");
 const attachButton = select("#assembly-toggle");
 const backButton = select("#assembly-back");
-const anatomy = select("#anatomy-overview");
 const inspection = Object.assign({}, window.HAPTIKARE_INSPECT || {});
 if (window.HAPTIKARE_MOTIONS?.power) inspection.power = [...window.HAPTIKARE_MOTIONS.power].reverse();
 let moduleFrames = [];
 let moduleAngle = 0;
 let separated = false;
 let moduleTimer = null;
-let selectedPart = "sensor";
+let selectedPart = null;
 
 function stopModule() {
   if (moduleTimer !== null) clearInterval(moduleTimer);
@@ -255,8 +259,8 @@ function moveModule(open) {
 }
 function closeModule() {
   stopModule();
-  anatomy.hidden = false;
   assembly.hidden = true;
+  inspectButton.setAttribute("aria-expanded", "false");
 }
 function openModule(name) {
   moduleFrames = inspection[name] || [];
@@ -264,25 +268,29 @@ function openModule(name) {
   moduleFrames.forEach(src => { const image = new Image(); image.src = src; });
   assemblyImage.alt = "Close-up of the " + ({sensor:"forward sensor",left:"left sensor",right:"right sensor",power:"power bank"})[name] + " separating from its belt mount.";
   showModuleFrame(0);
-  anatomy.hidden = true;
   assembly.hidden = false;
+  inspectButton.setAttribute("aria-expanded", "true");
   moveModule(true);
 }
 partButtons.forEach(button => button.addEventListener("click", () => {
   const id = button.dataset.part;
-  selectedPart = id;
-  choose(partButtons, el => el.dataset.part === id);
-  select("#part-name").textContent = parts[id][0];
-  select("#part-description").textContent = parts[id][1];
-  if (inspection[id]) {
-    openModule(id);
-    if (button.classList.contains("pin")) attachButton.focus({preventScroll:true});
-  } else closeModule();
+  selectedPart = selectedPart === id ? null : id;
+  closeModule();
+  partButtons.forEach(arrow => arrow.setAttribute("aria-expanded", String(arrow.dataset.part === selectedPart)));
+  partPanel.hidden = !selectedPart;
+  if (!selectedPart) return;
+  [partName.textContent, partDescription.textContent] = parts[id];
+  inspectButton.hidden = !inspection[id];
+  powerLink.hidden = id !== "power";
 }));
+inspectButton.addEventListener("click", () => {
+  if (assembly.hidden) openModule(selectedPart);
+  else closeModule();
+});
 attachButton.addEventListener("click", () => moveModule(!separated));
 backButton.addEventListener("click", () => {
   closeModule();
-  anatomy.querySelector('[data-part="'+selectedPart+'"]')?.focus({preventScroll:true});
+  inspectButton.focus({preventScroll:true});
 });
 
 const order = select("#order-quantity");

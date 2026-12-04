@@ -14,8 +14,8 @@
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-head"><div class="wrap top">
-    <a href="#top" class="brand" aria-label="HaptiKare home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>HaptiKare</a>
-    <nav aria-label="Main navigation"><a href="#product">Product</a><a href="#demo">Live demo</a><a href="#fit">Fit</a><a href="#designs">Designs</a><a href="#pricing">Pricing</a></nav>
+    <a href="#top" class="brand" aria-label="HaptiKare home"><span class="mark" aria-hidden="true"><img src="./media/haptikare-logo.jpg" alt="" width="1254" height="1254"></span>HaptiKare</a>
+    <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#product">Product</a><a href="#demo">Live demo</a><a href="#fit">Fit</a><a href="#designs">Designs</a><a href="#pricing">Pricing</a></nav>
   </div></header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
@@ -42,26 +42,42 @@
       </div>
     </section>
 
+    <section class="how-section" id="how" aria-labelledby="how-title">
+      <div class="wrap section">
+        <div class="heading split"><h2 id="how-title">How HaptiKare works.</h2><p>Three steps take you from a nearby obstacle to a vibration you can feel around your waist.</p></div>
+        <ol class="how-steps">
+          <li><div class="how-visual"><img src="./media/inspect-sensor-00.webp" alt="" width="740" height="465" loading="lazy"></div><div class="how-copy"><h3>Detect</h3><p>Three outward-facing sensors read distance in left, center, and right zones.</p></div></li>
+          <li><div class="how-visual how-signal" aria-hidden="true"><div class="signal-zones"><span>Left</span><span>Center</span><span>Right</span></div><span class="signal-arrow">↓</span><span class="signal-cue"><i></i><i></i><i></i>Center cue</span></div><div class="how-copy"><h3>Process</h3><p>The controller uses the readings to choose where the belt vibrates and how quickly it pulses.</p></div></li>
+          <li><div class="how-visual how-worn"><img src="./media/waist-08.webp" alt="" width="820" height="622" loading="lazy"></div><div class="how-copy"><h3>Feel</h3><p>A vibration signals the direction. Pulses become faster as the obstacle gets closer.</p></div></li>
+        </ol>
+        <a class="text-link" href="#demo">Try the vibration demo <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
     <section class="wrap section" id="product" aria-labelledby="product-title">
-      <div class="heading split"><div><p class="eyebrow">Product tour</p><h2 id="product-title">Take a closer look.</h2></div><p>Select a part to see how the sensors, padding, clasp, and battery fit together.</p></div>
+      <div class="heading split"><div><p class="eyebrow">Product tour</p><h2 id="product-title">Take a closer look.</h2></div><p>Tap an arrow on the belt to learn about that part.</p></div>
       <div class="tour">
         <div class="tour-media">
-          <div class="anatomy" id="anatomy-overview"><img src="./media/anatomy.webp" alt="Front of the HaptiKare belt, with a fitted center sensor, two directional sensor pods, and a side power bank." width="1180" height="738" loading="lazy">
-            <button type="button" class="pin" style="--x:23%;--y:46%" data-part="left" aria-label="Inspect left sensor" aria-pressed="false"></button>
-            <button type="button" class="pin" style="--x:49%;--y:49%" data-part="sensor" aria-label="Inspect forward sensor" aria-pressed="true"></button>
-            <button type="button" class="pin" style="--x:76%;--y:49%" data-part="right" aria-label="Inspect right sensor" aria-pressed="false"></button>
-            <button type="button" class="pin" style="--x:31%;--y:45%" data-part="padding" aria-label="Inspect padding" aria-pressed="false"></button>
-            <button type="button" class="pin" style="--x:39.5%;--y:47.5%" data-part="clasp" aria-label="Inspect front clasp" aria-pressed="false"></button>
-            <button type="button" class="pin" style="--x:91%;--y:45%" data-part="power" aria-label="Inspect power bank" aria-pressed="false"></button>
+          <div class="anatomy" id="anatomy-overview" role="group" aria-label="Belt parts">
+            <img src="./media/anatomy.webp" alt="Front of the HaptiKare belt, with a fitted center sensor, two directional sensor pods, and a side power bank." width="1180" height="738" loading="lazy">
+            <button type="button" class="part-arrow toward-up" style="--x:17%;--y:81%" data-part="left" aria-label="Inspect left sensor" aria-controls="part-panel" aria-expanded="false"><span>Left sensor</span></button>
+            <button type="button" class="part-arrow" style="--x:44%;--y:43%" data-part="sensor" aria-label="Inspect forward sensor" aria-controls="part-panel" aria-expanded="false"><span>Forward sensor</span></button>
+            <button type="button" class="part-arrow toward-up" style="--x:74%;--y:84%" data-part="right" aria-label="Inspect right sensor" aria-controls="part-panel" aria-expanded="false"><span>Right sensor</span></button>
+            <button type="button" class="part-arrow" style="--x:63%;--y:14%" data-part="padding" aria-label="Inspect padding" aria-controls="part-panel" aria-expanded="false"><span>Padding</span></button>
+            <button type="button" class="part-arrow toward-up" style="--x:44%;--y:87%" data-part="clasp" aria-label="Inspect front clasp" aria-controls="part-panel" aria-expanded="false"><span>Front clasp</span></button>
+            <button type="button" class="part-arrow" style="--x:89%;--y:42%" data-part="power" aria-label="Inspect power bank" aria-controls="part-panel" aria-expanded="false"><span>Power bank</span></button>
+          </div>
+        </div>
+        <div class="tour-info" id="part-panel" role="region" aria-labelledby="part-name" hidden>
+          <div class="tour-copy" id="part-copy" aria-live="polite" aria-atomic="true"><h3 id="part-name"></h3><p id="part-description"></p></div>
+          <div class="tour-actions">
+            <button type="button" class="text-link" id="inspect-module" aria-expanded="false" aria-controls="assembly">See the module detach <span aria-hidden="true">↘</span></button>
+            <a class="text-link" id="part-power-link" href="#power" hidden>Power bank and charging <span aria-hidden="true">→</span></a>
           </div>
           <figure class="assembly" id="assembly" hidden>
             <img id="assembly-view" src="./media/inspect-sensor-00.webp" alt="Close-up of the forward sensor mount." width="740" height="465" loading="lazy">
-            <figcaption class="assembly-bar"><span id="assembly-state" role="status">Attached</span><button type="button" id="assembly-toggle">Separate module</button><button type="button" id="assembly-back">Back to belt</button></figcaption>
+            <figcaption class="assembly-bar"><span id="assembly-state" role="status">Attached</span><button type="button" id="assembly-toggle">Separate module</button><button type="button" id="assembly-back">Hide close-up</button></figcaption>
           </figure>
-        </div>
-        <div class="tour-info">
-          <div class="part-buttons" role="group" aria-label="Explore product parts"><button type="button" data-part="sensor" aria-pressed="true">Forward sensor</button><button type="button" data-part="left" aria-pressed="false">Left sensor</button><button type="button" data-part="right" aria-pressed="false">Right sensor</button><button type="button" data-part="padding" aria-pressed="false">Padding</button><button type="button" data-part="clasp" aria-pressed="false">Clasp</button><button type="button" data-part="power" aria-pressed="false">Side power</button></div>
-          <div class="tour-copy" id="part-copy" aria-live="polite" aria-atomic="true"><h3 id="part-name">A sensor inside the buckle.</h3><p id="part-description">The center sensor faces straight ahead. Smaller pods on either side angle outward to cover nearby obstacles on either side.</p></div>
         </div>
       </div>
     </section>
@@ -120,14 +136,21 @@
         </figure>
         <div><p class="eyebrow">Comfort and fit</p><h2 id="fit-title">Wears like a running belt.</h2><p>Wear it around your waist, above the waistband. Wide padding rests at the front, while stretch wings wrap around the sides. Keep the sensor openings clear of clothing.</p><ul class="check-list"><li>Breathable lining next to the body</li><li>Adjustable strap for a centered fit</li><li>Front closure with a tactile release</li></ul></div>
       </div>
-      <div class="fit dock-row">
-        <div><p class="eyebrow">Removable side power</p><h3>Slide in. Clip to secure.</h3><p>The power bank fits into a dock beside the sensor pods. Magnets guide it into position, and a separate hook is designed to hold it in the mount. The USB‑C port stays on the power bank.</p></div>
+      <section class="fit dock-row" id="power" aria-labelledby="power-title">
+        <div><p class="eyebrow">Removable side power</p><h3 id="power-title">Power bank and charging.</h3><p>The power bank sits in a side dock and supplies power to the sensors, controller, and vibration motors when docked.</p>
+          <ol class="power-steps">
+            <li><strong>Align and dock.</strong><span>Slide the pack into the side mount. Magnets guide it into position, and a separate hook holds it in place.</span></li>
+            <li><strong>Release and recharge.</strong><span>Release the hook to slide the pack out. Connect a charging cable to the USB‑C port on the pack.</span></li>
+            <li><strong>Reattach before use.</strong><span>Slide the charged pack back into its dock and check that the hook is engaged.</span></li>
+          </ol>
+          <a class="text-link" href="#battery-test">See how low or empty battery affects the demo <span aria-hidden="true">→</span></a>
+        </div>
         <figure class="motion-view" id="power-view" data-motion="power" aria-labelledby="power-caption">
           <div class="motion-top"><strong id="power-caption">Power bank attachment</strong><span id="power-state">Separated</span></div>
           <img src="./media/dock-00.webp" alt="Animation showing the removable power bank moving onto its magnetic side dock." width="806" height="544" loading="lazy">
           <figcaption class="motion-tools"><div class="motion-positions" role="group" aria-label="Power bank position"><button type="button" data-motion-frame="0" aria-pressed="true">Separated</button><button type="button" data-motion-frame="14" aria-pressed="false">Docked</button></div><button type="button" class="motion-play" aria-pressed="false">Play attachment</button></figcaption>
         </figure>
-      </div>
+      </section>
     </section>
 
     <section class="design-section" id="designs" aria-labelledby="design-title">
@@ -213,6 +236,6 @@
     </div>
     <p id="buy-feedback" role="status"></p>
   </dialog>
-  <footer><div class="wrap foot"><a href="#top" class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>HaptiKare</a><p>Wearable directional haptic belt</p><a href="#top" class="back">Back to top</a></div></footer>
+  <footer><div class="wrap foot"><a href="#top" class="brand"><span class="mark" aria-hidden="true"><img src="./media/haptikare-logo.jpg" alt="" width="1254" height="1254"></span>HaptiKare</a><p>Wearable directional haptic belt</p><a href="#top" class="back">Back to top</a></div></footer>
 </body>
 </html>
