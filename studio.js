@@ -222,59 +222,119 @@ const assemblyImage = select("#assembly-view");
 const assemblyState = select("#assembly-state");
 const attachButton = select("#assembly-toggle");
 const backButton = select("#assembly-back");
-const inspection = Object.assign({}, window.HAPTIKARE_INSPECT || {});
-if (window.HAPTIKARE_MOTIONS?.power) inspection.power = [...window.HAPTIKARE_MOTIONS.power].reverse();
-let moduleFrames = [];
+const waistMotion = window.HAPTIKARE_MOTIONS?.waist || [];
+const inspection = {
+  ...window.HAPTIKARE_INSPECT,
+  power: [...(window.HAPTIKARE_MOTIONS?.power || [])].reverse(),
+  padding: [...waistMotion.slice(8), ...waistMotion.slice(0, 16).reverse(), ...waistMotion.slice(1, 9)]
+};
+const sensorPlayback = {
+  opening: "Separating sensor", open: "Mount exposed", closing: "Reseating sensor", closed: "Sensor seated",
+  openAction: "Separate module", closeAction: "Reattach module"
+};
+const partPlayback = {
+  sensor: { ...sensorPlayback, alt: "The forward sensor lifts out of its recessed buckle mount." },
+  left: { ...sensorPlayback, alt: "The left sensor lifts out of its angled mount." },
+  right: { ...sensorPlayback, alt: "The right sensor lifts out of its angled mount beside the power bank." },
+  clasp: {
+    opening: "Releasing clasp", open: "Hook released", closing: "Engaging clasp", closed: "Clasp engaged",
+    openAction: "Release clasp", closeAction: "Close clasp", alt: "The tactile release moves out of the front clasp and exposes its retention hook."
+  },
+  power: {
+    opening: "Removing power bank", open: "Power bank separated", closing: "Sliding into the dock", closed: "Power bank docked",
+    openAction: "Remove power bank", closeAction: "Reattach module", alt: "The power bank lifts from the side dock with its USB-C port visible."
+  },
+  padding: {
+    opening: "Turning around the waist", open: "Front fit",
+    alt: "Front and angled waist views show how the padded sections curve around the body."
+  }
+};
+const preparedMotions = new Map();
 let moduleAngle = 0;
 let separated = false;
 let moduleTimer = null;
+let playbackRevision = 0;
 let activeArrow = null;
 
-function stopModule() {
-  if (moduleTimer !== null) clearInterval(moduleTimer);
-  moduleTimer = null;
+function stopPartAnimation() {
+  clearTimeout(moduleTimer);
+  playbackRevision++;
 }
-function showModuleFrame(index) {
-  if (!moduleFrames[index]) return;
-  moduleAngle = index;
-  assemblyImage.src = moduleFrames[index];
+
+function prepareMotion(frames) {
+  if (!preparedMotions.has(frames)) {
+    const ready = Promise.all([...new Set(frames)].map(source => {
+      const frame = new Image();
+      frame.src = source;
+      return frame.decode();
+    })).catch(error => {
+      preparedMotions.delete(frames);
+      throw error;
+    });
+    preparedMotions.set(frames, ready);
+  }
+  return preparedMotions.get(frames);
 }
-function moveModule(open) {
-  stopModule();
-  separated = open;
-  attachButton.textContent = open ? "Reattach module" : "Separate module";
-  const target = open ? moduleFrames.length - 1 : 0;
-  const finish = open ? "Mount exposed" : "Attached";
-  if (reduced.matches || target === moduleAngle) {
-    showModuleFrame(target);
-    assemblyState.textContent = finish;
+
+function playPartAnimation({ reverse = false, replay = false, zoomFirst = false } = {}) {
+  stopPartAnimation();
+  const revision = playbackRevision;
+  const part = activeArrow.dataset.part;
+  const frames = inspection[part];
+  const captions = partPlayback[part];
+  if (!frames?.length) {
+    assemblyState.textContent = "Animation unavailable.";
     return;
   }
-  assemblyState.textContent = open ? "Separating module" : "Seating module";
-  const step = target > moduleAngle ? 1 : -1;
-  moduleTimer = setInterval(() => {
-    showModuleFrame(moduleAngle + step);
-    if (moduleAngle === target) {
-      stopModule();
+  const startTime = performance.now() + (zoomFirst && !reduced.matches ? 500 : 0);
+  assemblyState.textContent = "Preparing animation";
+  const showFrame = index => {
+    moduleAngle = index;
+    assemblyImage.src = frames[index];
+  };
+  prepareMotion(frames).then(() => {
+    if (revision !== playbackRevision) return;
+    moduleTimer = setTimeout(start, Math.max(0, startTime - performance.now()));
+  }, () => {
+    if (revision === playbackRevision) assemblyState.textContent = "Animation could not load. Try replaying it.";
+  });
+
+  function start() {
+    if (replay || zoomFirst) showFrame(0);
+    assembly.dataset.animationPart = part;
+    assemblyImage.alt = captions.alt;
+    assembly.setAttribute("aria-hidden", "false");
+    separated = !reverse;
+    attachButton.hidden = !captions.openAction;
+    if (captions.openAction) attachButton.textContent = reverse ? captions.openAction : captions.closeAction;
+    backButton.hidden = false;
+    const target = reverse ? 0 : frames.length - 1;
+    const finish = reverse ? captions.closed : captions.open;
+    if (reduced.matches || target === moduleAngle) {
+      showFrame(target);
       assemblyState.textContent = finish;
+      return;
     }
-  }, 76);
+    assemblyState.textContent = reverse ? captions.closing : captions.opening;
+    const step = target > moduleAngle ? 1 : -1;
+    const interval = part === "padding" ? 76 : 112;
+    function advance() {
+      showFrame(moduleAngle + step);
+      if (moduleAngle === target) assemblyState.textContent = finish;
+      else moduleTimer = setTimeout(advance, interval);
+    }
+    moduleTimer = setTimeout(advance, interval);
+  }
 }
-function closeModule() {
-  stopModule();
-  assembly.hidden = true;
-  inspectButton.setAttribute("aria-expanded", "false");
+
+function hidePartAnimation() {
+  stopPartAnimation();
+  assembly.setAttribute("aria-hidden", "true");
+  attachButton.hidden = true;
+  backButton.hidden = true;
+  assemblyState.textContent = "Zoomed view";
 }
-function openModule(name) {
-  moduleFrames = inspection[name] || [];
-  if (!moduleFrames.length) return closeModule();
-  moduleFrames.forEach(src => { const image = new Image(); image.src = src; });
-  assemblyImage.alt = "Close-up of the " + ({sensor:"forward sensor",left:"left sensor",right:"right sensor",power:"power bank"})[name] + " separating from its belt mount.";
-  showModuleFrame(0);
-  assembly.hidden = false;
-  inspectButton.setAttribute("aria-expanded", "true");
-  moveModule(true);
-}
+
 function showPart(button) {
   const id = button.dataset.part;
   const [x, y] = button.dataset.zoomAt.split(" ").map(Number);
@@ -289,14 +349,14 @@ function showPart(button) {
   partHotspots.hidden = true;
   closePartButton.hidden = false;
   [partName.textContent, partDescription.textContent] = parts[id];
-  inspectButton.hidden = !inspection[id];
   powerLink.hidden = id !== "power";
   partPanel.hidden = false;
   closePartButton.focus();
+  playPartAnimation({zoomFirst: true});
 }
 function closePart() {
   if (!activeArrow) return;
-  closeModule();
+  hidePartAnimation();
   partPicture.style.removeProperty("--zoom-x");
   partPicture.style.removeProperty("--zoom-y");
   partPicture.style.removeProperty("--zoom-scale");
@@ -314,13 +374,10 @@ partPanel.closest(".tour").addEventListener("keydown", event => {
   event.preventDefault();
   closePart();
 });
-inspectButton.addEventListener("click", () => {
-  if (assembly.hidden) openModule(activeArrow.dataset.part);
-  else closeModule();
-});
-attachButton.addEventListener("click", () => moveModule(!separated));
+inspectButton.addEventListener("click", () => playPartAnimation({replay: true}));
+attachButton.addEventListener("click", () => playPartAnimation({reverse: separated}));
 backButton.addEventListener("click", () => {
-  closeModule();
+  hidePartAnimation();
   inspectButton.focus({preventScroll:true});
 });
 

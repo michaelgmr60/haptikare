@@ -55,17 +55,18 @@
     </section>
 
     <section class="wrap section" id="product" aria-labelledby="product-title">
-      <div class="heading split"><div><p class="eyebrow">Product tour</p><h2 id="product-title">Take a closer look.</h2></div><p>Tap an arrow to zoom in and learn about that part.</p></div>
+      <div class="heading split"><div><p class="eyebrow">Product tour</p><h2 id="product-title">Take a closer look.</h2></div><p>Tap an arrow to zoom in and see that part in action.</p></div>
       <div class="tour">
         <div class="tour-media">
           <div class="anatomy" id="anatomy-overview" role="group" aria-label="Belt parts">
             <div class="anatomy-picture" id="anatomy-picture"><img src="./media/anatomy.webp" alt="Front of the HaptiKare belt, with a fitted center sensor, two directional sensor pods, and a side power bank." width="1180" height="738" loading="lazy"></div>
+            <div class="anatomy-motion" id="assembly" aria-hidden="true"><img id="assembly-view" src="./media/inspect-sensor-00.webp" alt="" width="740" height="465" loading="lazy"></div>
             <div id="part-hotspots">
               <button type="button" class="part-arrow toward-up" style="--x:17%;--y:81%" data-part="left" data-zoom-at="17 59" aria-label="Inspect left sensor" aria-controls="part-panel" aria-expanded="false"><span>Left sensor</span></button>
               <button type="button" class="part-arrow" style="--x:44%;--y:43%" data-part="sensor" data-zoom-at="44 63" aria-label="Inspect forward sensor" aria-controls="part-panel" aria-expanded="false"><span>Forward sensor</span></button>
               <button type="button" class="part-arrow toward-up" style="--x:74%;--y:84%" data-part="right" data-zoom-at="74 64" aria-label="Inspect right sensor" aria-controls="part-panel" aria-expanded="false"><span>Right sensor</span></button>
               <button type="button" class="part-arrow" style="--x:63%;--y:14%" data-part="padding" data-zoom-at="63 27" aria-label="Inspect padding" aria-controls="part-panel" aria-expanded="false"><span>Padding</span></button>
-              <button type="button" class="part-arrow toward-up" style="--x:44%;--y:87%" data-part="clasp" data-zoom-at="44 76" aria-label="Inspect front clasp" aria-controls="part-panel" aria-expanded="false"><span>Front clasp</span></button>
+              <button type="button" class="part-arrow toward-up" style="--x:44%;--y:87%" data-part="clasp" data-zoom-at="39 63" aria-label="Inspect front clasp" aria-controls="part-panel" aria-expanded="false"><span>Front clasp</span></button>
               <button type="button" class="part-arrow" style="--x:89%;--y:42%" data-part="power" data-zoom-at="90 61" aria-label="Inspect power bank" aria-controls="part-panel" aria-expanded="false"><span>Power bank</span></button>
             </div>
             <button type="button" class="zoom-close" id="close-part" aria-label="Back to full belt" title="Back to full belt" hidden><span aria-hidden="true">×</span></button>
@@ -74,13 +75,14 @@
         <div class="tour-info" id="part-panel" role="region" aria-labelledby="part-name" hidden>
           <div class="tour-copy" id="part-copy" aria-live="polite" aria-atomic="true"><h3 id="part-name"></h3><p id="part-description"></p></div>
           <div class="tour-actions">
-            <button type="button" class="text-link" id="inspect-module" aria-expanded="false" aria-controls="assembly">See the module detach <span aria-hidden="true">↘</span></button>
             <a class="text-link" id="part-power-link" href="#power" hidden>Power bank and charging <span aria-hidden="true">→</span></a>
           </div>
-          <figure class="assembly" id="assembly" hidden>
-            <img id="assembly-view" src="./media/inspect-sensor-00.webp" alt="Close-up of the forward sensor mount." width="740" height="465" loading="lazy">
-            <figcaption class="assembly-bar"><span id="assembly-state" role="status">Attached</span><button type="button" id="assembly-toggle">Separate module</button><button type="button" id="assembly-back">Hide close-up</button></figcaption>
-          </figure>
+          <div class="assembly-bar" role="group" aria-label="Part animation controls">
+            <span id="assembly-state" role="status"></span>
+            <button type="button" class="animation-replay" id="inspect-module" aria-controls="assembly">Replay animation</button>
+            <button type="button" id="assembly-toggle" aria-controls="assembly" hidden>Separate module</button>
+            <button type="button" id="assembly-back" aria-controls="assembly" hidden>Show zoomed belt</button>
+          </div>
         </div>
       </div>
     </section>
